@@ -1,116 +1,89 @@
-# Mechfleet (Raw PHP + PDO + MySQL 8)
+# Mechfleet
 
-A learning-oriented auto-service management app showcasing SQL and transaction best practices with raw PHP + PDO over MySQL 8. It includes a complete schema, rich seed data, demo pages for SQL concepts, and CRUD screens for day-to-day operations.
+A web app for running an auto-repair shop: customers, vehicles, mechanics, work orders, parts and income. It is written in plain PHP with PDO and MySQL 8, without a framework, to show the SQL behind each feature.
 
-## Learning goals (SQL concepts covered)
-- DDL: tables, PK/FK, UNIQUE, CHECK, ENUM, indexes, views
-- DML: bulk INSERT, UPDATE, DELETE
-- Joins: inner/left joins across normalized tables
-- Subqueries: scalar and correlated
-- Set operations: UNION/UNION ALL; INTERSECT/EXCEPT simulated (MySQL)
-- Aggregates: GROUP BY, HAVING
-- Window functions: RANK, ROW_NUMBER, LAG
-- Transactions: ACID flows with COMMIT/ROLLBACK
-- EXPLAIN & indexing: plan analysis and index impact
+## Features
 
-## Project structure
-- `includes/config.php` — DB env and DEV_MODE
-- `includes/db.php` — PDO connection and helpers (runQuery/runStatement)
-- `includes/auth.php` — simple session auth (manager login)
-- `includes/business.php` — snapshot pricing and stock control services
-- `includes/util.php` — helpers (escaping, param parsing)
-- `public/*.php` — pages (CRUD, demos, reports)
-- `sql/ddl.sql` — schema (all tables, FKs, constraints, view)
-- `sql/dml_seed.sql` — seed data (bulk inserts)
-- `sql/queries/*.sql` — topic-focused examples
+- **Records:** pages for customers, vehicles, mechanics, services and products
+- **Work orders:** create a job, assign a mechanic, add parts and prepare the invoice total
+- **Safe stock updates:** adding a part locks the product row, checks the stock, saves the price at that moment and updates the totals in one transaction. Any error rolls everything back.
+- **Reports:** totals, joins and set operations across the shop's data
+- **SQL demo pages:** run example queries, compare query plans before and after an index, and watch a commit and a rollback
 
-## Setup (XAMPP on Windows)
-1) Place project
-- Clone or copy this repo into `E:\Xampp\htdocs\Mechfleet` (so URLs are `http://localhost/Mechfleet/public`).
+## Tech Stack
 
-2) Create database (phpMyAdmin)
-- Open http://localhost/phpmyadmin → Databases → Create database
-- Name: `mechfleet`; Collation: `utf8mb4_0900_ai_ci` → Create
+PHP, PDO, MySQL 8, HTML, CSS, JavaScript
 
-3) Import schema and seed
-- In phpMyAdmin, select `mechfleet` → Import → choose `sql/ddl.sql` → Go
-- Then Import → choose `sql/dml_seed.sql` → Go
-  - The seed creates: 5 managers, 50 customers, ~70 vehicles, 10 mechanics, 12 services, 40 products, 100 work orders, 250 work_parts, 120 income
-  - If phpMyAdmin times out, use MySQL CLI:
-    ```powershell
-    # from project root
-    mysql -u root -p mechfleet < sql\ddl.sql
-    mysql -u root -p mechfleet < sql\dml_seed.sql
-    ```
+## Run It
 
-4) Configure DB connection
-- Edit `includes/config.php` if needed (defaults below):
-  - DB_HOST=127.0.0.1; DB_PORT=3306; DB_NAME=mechfleet; DB_USER=root; DB_PASS=""
-  - DEV_MODE=true (enables dev-only pages and detailed errors)
+These steps use XAMPP on Windows. Any web server with PHP and MySQL 8 works too. The project was written for MySQL 8, so XAMPP's bundled MariaDB may behave differently.
 
-5) Start Apache
-- Launch XAMPP Control Panel → Start Apache and MySQL
-- Visit: `http://localhost/Mechfleet/public/`
+1. Clone the project into the web folder:
 
-## Where to find each concept (mapping)
-- DDL → `sql/ddl.sql`
-- DML (bulk insert) → `sql/dml_seed.sql`
-- Joins → `sql/queries/queries_joins.sql` + `public/sql_demos.php`
-- Subqueries → `sql/queries/queries_subqueries.sql` + `public/setops_subqueries.php`
-- Set ops → `sql/queries/queries_set_ops.sql` + `public/setops_subqueries.php`
-- Views → `sql/queries/queries_views.sql` + `public/sql_demos.php`
-- Aggregates & HAVING → `sql/queries/queries_aggregates.sql` + `public/sql_demos.php`
-- Window functions → `sql/queries/queries_window.sql` + `public/reports.php`
-- Transactions → `public/sql_transactions_demo.php`
-- EXPLAIN & Indexes → `public/sql_explain_demo.php` + `sql/queries/queries_explain.sql`
-- Business rules (snapshot pricing, stock control) → `includes/business.php`
-- Reports (manager-facing) → `public/reports.php`
+   ```bash
+   cd C:/xampp/htdocs
+   git clone https://github.com/ill-soul077/Mechfleet.git
+   ```
 
-## Key demo pages
-- SQL Demos: `public/sql_demos.php` (read-only SELECT/EXPLAIN runner and curated queries)
-- Transactions Demo (dev-only): `public/sql_transactions_demo.php` — shows BEGIN/INSERT/UPDATE/COMMIT and rollback with final stock
-- EXPLAIN Demo: `public/sql_explain_demo.php` — compare plans and timing before/after an index
-- Set Ops & Subqueries: `public/setops_subqueries.php` — UNION/ALL, INTERSECT/EXCEPT simulation, correlated subquery
-- Reports: `public/reports.php` — manager reports with raw SQL shown
+2. Start Apache and MySQL.
+3. Create the database and load the sample data, from the project folder:
 
-## Suggested screenshots for graders
-1) Schema overview: snippet from `sql/ddl.sql` and phpMyAdmin table list
-2) SQL Demos running a join and an aggregate (table results visible)
-3) Transactions Demo: success and rollback sections with logs and final stock
-4) EXPLAIN Demo: Before and After tables showing type/key/rows differences
-5) Set Ops & Subqueries page with UNION vs UNION ALL and correlated subquery outputs
-6) Reports page: top expensive jobs and monthly revenue with % change
+   Windows:
 
-## 90–120s live demo script
-- 0:00 Open `public/index.php` → Click “SQL Demos” → Run a JOIN query and show results.
-- 0:20 Open “Transactions Demo” → Run Success, then Rollback → point out COMMIT vs ROLLBACK and final stock.
-- 0:45 Open “EXPLAIN Demo” → Run Before (no index), then After (with index) → compare `type`/`rows`/time.
-- 1:10 Open “Set Ops & Subqueries” → Scroll through UNION vs UNION ALL and the correlated subquery.
-- 1:30 Open “Reports” → Show “Top 5 expensive jobs” and “Monthly revenue % change”.
+   ```bash
+   scripts\refresh_db.bat
+   ```
 
-## Notes
-- All interactive pages use prepared statements.
-- DEV_MODE toggles access to dev-only pages and verbose errors.
-- Seed dates are relative to `CURDATE()` so the dataset looks fresh.
+   Linux or macOS:
 
-## Quick refresh & manual checks
+   ```bash
+   bash scripts/refresh_db.sh
+   ```
 
-To reset the database quickly using the CLI:
+   The scripts need the `mysql` command on your PATH and use the MySQL user `root` with no password. To use other details, set `MYSQL_ARGS` first. You can also import `sql/ddl.sql` and then `sql/dml_seed.sql` in phpMyAdmin.
 
-- Windows:
-  - Run `scripts\refresh_db.bat` from the project root in PowerShell or double-click in Explorer.
-- Linux/macOS:
-  - Run `bash scripts/refresh_db.sh` from the project root.
+   > This resets the `mechfleet` database, so do not run it on data you want to keep.
 
-These scripts execute:
+4. If your MySQL details differ, edit `includes/config.php`.
+5. Open <http://localhost/Mechfleet/public/> and log in with a sample manager, such as `robert.johnson@mechfleet.com`.
 
-- `mysql -u root < sql/ddl.sql`
-- `mysql -u root mechfleet_db < sql/dml_seed.sql`
+> **For local use only.** The login is a demo: with `DEV_MODE` on, it checks only that the manager's email exists. Do not put the app online without adding real passwords.
 
-Then open `public/tests/manual_checks.php` and capture a screenshot showing:
+## Database
 
-- Total customers
-- Work orders in progress
-- Income last 30 days
+Nine tables and one view, with foreign keys, unique and check constraints, and indexes:
 
-Include the timestamp printed at the bottom of the page in your screenshot.
+| Table | Holds |
+|---|---|
+| `manager`, `mechanics` | Staff |
+| `customer`, `vehicle` | Customers and their vehicles |
+| `service_details`, `product_details` | Services and parts in stock |
+| `working_details`, `work_parts` | Work orders and the parts used |
+| `income` | Payments |
+| `vw_open_jobs` (view) | Jobs still open |
+
+## Where to Find the SQL
+
+| Topic | File |
+|---|---|
+| Schema and sample data | `sql/ddl.sql`, `sql/dml_seed.sql` |
+| Transactions and row locking | `includes/business.php`, `public/sql_transactions_demo.php` |
+| Joins and grouping | `public/reports.php`, `sql/queries/queries_joins.sql` |
+| Subqueries and set operations | `public/setops_subqueries.php` |
+| Window functions | `sql/queries/queries_window.sql` |
+| Query plans and indexes | `public/sql_explain_demo.php` |
+
+## Project Structure
+
+```text
+includes/      database connection, login, business rules, helpers
+public/        pages, styles and scripts
+public/api/    endpoint for adding parts
+public/tests/  manual check pages for development
+sql/           schema, sample data and example queries
+scripts/       database reset scripts
+```
+
+## Author
+
+Hassan Mohammed Naquibul Hoque ([@ill-soul077](https://github.com/ill-soul077))
